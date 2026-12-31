@@ -9,6 +9,7 @@ export function ContactPage() {
   const { settings } = useSiteData();
   const [searchParams] = useSearchParams();
   const initialService = searchParams.get('service') || '';
+  const initialEstimate = searchParams.get('estimate') || '';
 
   const quickWaUrl = buildWhatsAppUrl(
     settings.whatsapp_number,
@@ -37,7 +38,11 @@ export function ContactPage() {
       <section className="mx-auto max-w-7xl px-6 py-16 md:px-10 md:py-24">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <ContactLeadForm initialService={initialService} showCoupon />
+            <ContactLeadForm
+              initialService={initialService}
+              initialEstimate={initialEstimate}
+              showCoupon
+            />
           </div>
 
           <aside className="space-y-6 lg:col-span-5">

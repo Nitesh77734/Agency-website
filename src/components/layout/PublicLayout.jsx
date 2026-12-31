@@ -2,6 +2,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
+import { FloatingWhatsApp } from '../studio/FloatingWhatsApp';
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion';
 
 export function PublicLayout() {
@@ -25,6 +26,7 @@ export function PublicLayout() {
         <Outlet />
       </motion.main>
       <Footer />
+      <FloatingWhatsApp />
     </div>
   );
 }

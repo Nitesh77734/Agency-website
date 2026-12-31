@@ -4,16 +4,18 @@ import { Check, MessageCircle } from 'lucide-react';
 import { useSiteData } from '../context/SiteDataContext';
 import {
   buildWhatsAppUrl,
-  buildPackageWhatsAppMessage,
   resolveServiceImage,
+  resolveDisplayServices,
   getServiceBreakdown,
 } from '../config/siteConfig';
 import { CurtainImage } from '../components/editorial/CurtainImage';
 import { CostBreakdownBox } from '../components/pricing/CostBreakdownBox';
 import { SplitPillButton } from '../components/studio/SplitPillButton';
+import { CapabilitiesGrid } from '../components/studio/CapabilitiesGrid';
 
 export function ServicesPage() {
   const { settings, services } = useSiteData();
+  const displayServices = resolveDisplayServices(services);
   const { hash } = useLocation();
 
   useEffect(() => {
@@ -27,30 +29,34 @@ export function ServicesPage() {
 
   return (
     <div className="bg-[#FFFFFF] text-[#1A1A1A]">
-      {/* Header */}
+      {/* Exact Header + 4-Card Capabilities Overview */}
       <section className="hero-soft-grid border-b border-[#E6E6E1] py-16 md:py-24">
         <div className="mx-auto max-w-7xl px-6 md:px-10">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#E6E6E1] bg-[#FFFFFF] px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#2A4B33]">
-            <span className="h-2 w-2 rounded-full bg-[#F5A623]" />
-            Full Capabilities
-          </span>
-          <div className="mt-5 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
-            <h1 className="font-heading text-4xl font-extrabold leading-[1.06] tracking-[-0.03em] sm:text-5xl md:text-6xl lg:col-span-8">
-              Digital <span className="font-accent-italic text-[#F5A623]">Services</span>{' '}
-              Built for Growth
+          <div className="mb-12 max-w-3xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#E6E6E1] bg-[#FFFFFF] px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#2A4B33]">
+              <span className="h-2 w-2 rounded-full bg-[#F5A623]" />
+              Our Capabilities
+            </span>
+            <h1 className="mt-5 font-heading text-4xl font-extrabold leading-[1.06] tracking-[-0.03em] sm:text-5xl md:text-6xl">
+              Web, Mobile &amp; Software{' '}
+              <span className="font-accent-italic text-[#F5A623]">
+                Development Services
+              </span>
             </h1>
-            <p className="text-[15px] leading-relaxed text-[#646863] lg:col-span-4">
-              Every service includes an itemized cost breakdown covering development,
-              domain renewal, hosting/SSL, and optional support.
+            <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-[#646863]">
+              From modern frontend interfaces to high-performance database
+              architectures and cloud setups, we craft scalable business solutions.
             </p>
           </div>
+
+          <CapabilitiesGrid showHeader={false} showWhatsAppAction />
         </div>
       </section>
 
-      {/* Alternating Service Cards */}
+      {/* Detailed Service Breakdowns */}
       <section className="mx-auto max-w-7xl px-6 py-20 md:px-10 md:py-24">
-        <div className="space-y-20 md:space-y-28">
-          {services.map((service, idx) => {
+        <div className="space-y-20 md:space-y-24">
+          {displayServices.map((service, idx) => {
             const reversed = idx % 2 === 1;
             const deliverables = Array.isArray(service.deliverables)
               ? service.deliverables
@@ -58,7 +64,7 @@ export function ServicesPage() {
             const breakdown = getServiceBreakdown(service);
             const waUrl = buildWhatsAppUrl(
               settings.whatsapp_number,
-              buildPackageWhatsAppMessage(settings.agency_name, service.title, breakdown)
+              `Hi ${settings.agency_name}, I'd like a quote for *${service.title}* (${breakdown.totalLabel}).\n• Development: ${breakdown.developmentCharge}\n• Domain: ${breakdown.domainCost}\n• Hosting & SSL: ${breakdown.hostingSsl}\nPlease share timeline and next steps.`
             );
 
             return (
@@ -110,7 +116,7 @@ export function ServicesPage() {
                   }`}
                 >
                   <span className="inline-block rounded-full bg-[#F5A623] px-3.5 py-1 font-mono text-[11px] font-medium text-[#1A1A1A]">
-                    {service.number_label} / Service
+                    {service.number_label || `0${idx + 1}`} / Service
                   </span>
                   <h2 className="mt-4 font-heading text-3xl font-extrabold tracking-[-0.025em] text-[#1A1A1A] md:text-4xl">
                     {service.title}
@@ -137,7 +143,7 @@ export function ServicesPage() {
                       to={`/contact?service=${encodeURIComponent(service.title)}`}
                       variant="outline"
                     >
-                      Send Brief
+                      Get Quote
                     </SplitPillButton>
                   </div>
                 </div>

@@ -1,5 +1,5 @@
 /**
- * NiteCraft Studio — Central Configuration, Curated Media & Cost Breakdowns
+ * NiteCraft Studio — Central Configuration, Curated Media, Pricing & Estimator Data
  * -----------------------------------------------------------------------------
  * Edit branding, contact details, WhatsApp number, and image URLs here.
  * Once Supabase is connected, values updated inside `/admin/settings` override
@@ -110,121 +110,218 @@ export function resolveProjectImage(project) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* TRANSPARENT COST BREAKDOWN DEFAULTS (Zero Supabase Schema Changes Needed)  */
+/* EXACT 3 PRICING PLANS (Zero Supabase Schema Changes Needed)                */
 /* -------------------------------------------------------------------------- */
-export const DEFAULT_PLAN_BREAKDOWNS = {
-  launchpad: {
-    developmentCharge: '₹35,000',
-    developmentNote: 'One-time build & design',
-    domainCost: '.in ~₹899/yr · .com ~₹1,499/yr',
-    domainNote: 'Yearly renewal (excl. GST)',
-    hostingSsl: '₹3,999/yr (or free static tier)',
-    hostingNote: 'Billed yearly · SSL included',
-    maintenance: '₹2,500/mo (optional)',
-    maintenanceNote: 'Updates, backups & uptime',
-    totalLabel: '₹35,000 + domain/hosting',
+export const EXACT_PRICING_PLANS = [
+  {
+    id: '30000000-0000-0000-0000-000000000001',
+    tier: 'Starter',
+    name: 'Starter Website Plan',
+    tagline:
+      'For small businesses and first-time founders getting a credible presence online.',
+    price_label: '₹7,999',
+    billing_note: '/ month · incl. 18% GST',
+    features: [
+      { label: '5-page responsive website', included: true },
+      { label: 'Basic on-page SEO setup', included: true },
+      { label: 'Free SSL certificate', included: true },
+      { label: 'Email support', included: true },
+      { label: 'Monthly performance report', included: true },
+      { label: 'Payment gateway integration', included: false },
+      { label: 'Mobile app', included: false },
+    ],
+    ctaLabel: 'Get Starter Plan on WhatsApp',
+    ctaMode: 'whatsapp',
+    is_popular: false,
+    sort_order: 1,
+    is_active: true,
   },
-  'growth studio': {
-    developmentCharge: '₹75,000',
-    developmentNote: 'One-time build + Admin CMS',
-    domainCost: '.in ~₹899/yr · .com ~₹1,499/yr',
-    domainNote: 'Yearly renewal (excl. GST)',
-    hostingSsl: 'Included for 1st year',
-    hostingNote: 'Then ~₹5,999/yr · SSL included',
-    maintenance: '₹4,500/mo (optional)',
-    maintenanceNote: 'Priority edits, CRM & QA checks',
-    totalLabel: '₹75,000 (yr 1 hosting incl.)',
+  {
+    id: '30000000-0000-0000-0000-000000000002',
+    tier: 'Most Popular',
+    name: 'Growth Suite',
+    tagline:
+      'For businesses that need real lead generation, payments and integrations working together.',
+    price_label: '₹14,999',
+    billing_note: '/ month · incl. 18% GST',
+    features: [
+      { label: '15-page site or web app', included: true },
+      { label: 'Full SEO + Google Ads setup', included: true },
+      { label: '2 payment gateway integrations', included: true },
+      { label: '2 custom API integrations', included: true },
+      { label: 'Social media management (3 platforms)', included: true },
+      { label: 'Free hosting for 1 year', included: true },
+      { label: 'Priority email + phone support', included: true },
+    ],
+    ctaLabel: 'Get Growth Suite on WhatsApp',
+    ctaMode: 'whatsapp',
+    is_popular: true,
+    sort_order: 2,
+    is_active: true,
   },
-  'commerce & apps': {
-    developmentCharge: '₹1,45,000+',
-    developmentNote: 'Milestone-based custom build',
-    domainCost: '.in ~₹899/yr · .com ~₹1,499/yr',
-    domainNote: 'Yearly renewal (excl. GST)',
-    hostingSsl: 'Included for 1st year',
-    hostingNote: 'Cloud + Supabase scaling at actuals',
-    maintenance: '₹8,500/mo (optional)',
-    maintenanceNote: 'Security, monitoring & sprints',
-    totalLabel: '₹1,45,000+ starting',
+  {
+    id: '30000000-0000-0000-0000-000000000003',
+    tier: 'Enterprise',
+    name: 'Custom Web, App & API',
+    tagline:
+      'Full digital engineering with custom architecture, mobile apps, APIs, and dedicated support.',
+    price_label: 'Custom',
+    billing_note: '/ fixed written scope',
+    features: [
+      { label: '100% source code, Git repo & credentials handover', included: true },
+      { label: 'Live staging link from first sprint', included: true },
+      { label: 'Post-launch warranty window & SLA support', included: true },
+      { label: 'Official GST invoice, written contract & NDA on request', included: true },
+      { label: 'Flutter / web / REST API & payment gateway ready', included: true },
+    ],
+    ctaLabel: 'Inquire Custom Scope',
+    ctaMode: 'contact',
+    is_popular: false,
+    sort_order: 3,
+    is_active: true,
   },
-};
+];
 
-export function getPlanBreakdown(plan, index = 0) {
-  const key = String(plan?.name || '').toLowerCase().trim();
-  const preset =
-    DEFAULT_PLAN_BREAKDOWNS[key] ||
-    (index === 0
-      ? DEFAULT_PLAN_BREAKDOWNS.launchpad
-      : index === 1
-      ? DEFAULT_PLAN_BREAKDOWNS['growth studio']
-      : DEFAULT_PLAN_BREAKDOWNS['commerce & apps']);
+export const SEED_PRICING_PLANS = EXACT_PRICING_PLANS.map((p) => ({
+  ...p,
+  features: p.features.map((f) => (f.included ? f.label : `✕ ${f.label}`)),
+}));
 
-  const devPrice = plan?.price_label || preset.developmentCharge;
+/* Resolve Supabase plans so legacy starter rows immediately display the exact new pricing
+   while any newly added custom plan in /admin/pricing still renders seamlessly. */
+const LEGACY_PLAN_IDS = new Set([
+  '30000000-0000-0000-0000-000000000001',
+  '30000000-0000-0000-0000-000000000002',
+  '30000000-0000-0000-0000-000000000003',
+]);
 
-  return {
-    developmentCharge: devPrice,
-    developmentNote: plan?.billing_note || preset.developmentNote,
-    domainCost: preset.domainCost,
-    domainNote: preset.domainNote,
-    hostingSsl: preset.hostingSsl,
-    hostingNote: preset.hostingNote,
-    maintenance: preset.maintenance,
-    maintenanceNote: preset.maintenanceNote,
-    totalLabel: preset.hostingSsl.toLowerCase().includes('included for 1st')
-      ? `${devPrice} + domain (yr 1 hosting incl.)`
-      : `${devPrice} + domain & hosting`,
-  };
+export function resolveDisplayPricingPlans(supabasePlans = []) {
+  if (!Array.isArray(supabasePlans) || supabasePlans.length === 0) {
+    return EXACT_PRICING_PLANS;
+  }
+
+  const allLegacySeed =
+    supabasePlans.length === 3 &&
+    supabasePlans.every((p) => LEGACY_PLAN_IDS.has(p.id));
+
+  if (allLegacySeed) {
+    return EXACT_PRICING_PLANS;
+  }
+
+  return supabasePlans.map((p, idx) => {
+    const fallback = EXACT_PRICING_PLANS[idx];
+    const normalizedFeatures = Array.isArray(p.features)
+      ? p.features.map((item) => {
+          if (typeof item === 'object' && item !== null && 'label' in item) {
+            return item;
+          }
+          const str = String(item || '').trim();
+          if (str.startsWith('✕') || str.startsWith('x ') || str.startsWith('X ')) {
+            return { label: str.replace(/^[✕xX]\s*/, ''), included: false };
+          }
+          return { label: str.replace(/^[✓✔]\s*/, ''), included: true };
+        })
+      : fallback?.features || [];
+
+    return {
+      ...p,
+      tier:
+        p.tier ||
+        (p.is_popular ? 'Most Popular' : idx === 0 ? 'Starter' : idx === 2 ? 'Enterprise' : 'Plan'),
+      features: normalizedFeatures,
+      ctaLabel:
+        p.ctaLabel ||
+        (p.price_label?.toLowerCase().includes('custom')
+          ? 'Inquire Custom Scope'
+          : `Get ${p.name} on WhatsApp`),
+      ctaMode:
+        p.ctaMode ||
+        (p.price_label?.toLowerCase().includes('custom') ? 'contact' : 'whatsapp'),
+    };
+  });
 }
 
+/* -------------------------------------------------------------------------- */
+/* QUICK BUDGET ESTIMATOR OPTIONS                                             */
+/* -------------------------------------------------------------------------- */
+export const ESTIMATOR_TIERS = [
+  { id: 'starter-pro', label: 'Starter Professional (1-5 Pages)', price: 7999 },
+  { id: 'business-cms', label: 'Business Dynamic Suite (with CMS)', price: 16999 },
+  { id: 'ecommerce-portal', label: 'E-Commerce Web Portal', price: 29999 },
+  { id: 'flutter-app', label: 'Flutter Mobile App (Android/iOS)', price: 34999 },
+  { id: 'custom-saas', label: 'Custom SaaS Web Platform', price: 45000 },
+];
+
+export const ESTIMATOR_DOMAIN_HOSTING = [
+  { id: 'own', label: 'I already have my own Domain & Hosting', price: 0 },
+  { id: '1yr-in', label: '1-Yr .in Domain (₹899) + 1-Yr Hosting (₹1,500)', price: 2399 },
+  { id: '1yr-com', label: '1-Yr .com Domain (₹1,516.44) + 1-Yr Hosting (₹1,500)', price: 3016.44 },
+  { id: '2yr-in-free', label: '2-Yr .in Plan (1-Yr FREE Offer @ ₹899) + 1st Yr Hosting (₹1,500)', price: 2399 },
+  { id: '2yr-com-free', label: '2-Yr .com Plan (1-Yr FREE Offer @ ₹1,516.44) + 1st Yr Hosting (₹1,500)', price: 3016.44 },
+  { id: '2yr-bundle-in', label: '2-Yr Bundle: 2-Yr .in (1-Yr Free) + 2-Years Hosting (₹3,000)', price: 3899 },
+  { id: '2yr-bundle-com', label: '2-Yr Bundle: 2-Yr .com (1-Yr Free) + 2-Years Hosting (₹3,000)', price: 4516.44 },
+];
+
+export function formatINR(amount) {
+  const hasDecimals = Math.abs(amount - Math.round(amount)) > 0.001;
+  return `₹${Number(amount).toLocaleString('en-IN', {
+    minimumFractionDigits: hasDecimals ? 2 : 0,
+    maximumFractionDigits: hasDecimals ? 2 : 0,
+  })}`;
+}
+
+/* Contact form dropdown options — 100% synced with Pricing Cards & Estimator */
+export const CONTACT_PLAN_OPTIONS = [
+  'Starter Website Plan — ₹7,999 / month (incl. 18% GST)',
+  'Growth Suite — ₹14,999 / month (incl. 18% GST)',
+  'Enterprise — Custom Web, App & API',
+  'Starter Professional (1-5 Pages) — ₹7,999',
+  'Business Dynamic Suite (with CMS) — ₹16,999',
+  'E-Commerce Web Portal — ₹29,999',
+  'Flutter Mobile App (Android/iOS) — ₹34,999',
+  'Custom SaaS Web Platform — ₹45,000',
+];
+
 export const SERVICE_COST_MAP = {
-  'custom websites': {
-    developmentCharge: '₹35,000 – ₹75,000',
-    developmentNote: 'One-time build & responsive UI',
-    domainCost: '.in ~₹899/yr · .com ~₹1,499/yr',
-    domainNote: 'Yearly renewal (excl. GST)',
-    hostingSsl: 'Included 1st yr on Growth+',
-    hostingNote: 'Otherwise ~₹3,999/yr · SSL included',
-    maintenance: '₹2,500/mo (optional)',
-    totalLabel: 'Starting from ₹35,000',
+  'app development': {
+    developmentCharge: '₹34,999+',
+    developmentNote: 'Flutter Android & iOS build',
+    domainCost: '.in ₹900/yr · .com ₹1,516.44/yr',
+    domainNote: '0% GST · Optional API domain',
+    hostingSsl: 'Free Year 1 · ₹2,500/yr renewal',
+    hostingNote: 'Play Store deployment support included',
+    maintenance: 'SLA & warranty window included',
+    totalLabel: 'Starting from ₹34,999',
   },
-  'e-commerce stores': {
-    developmentCharge: '₹75,000 – ₹1,45,000',
-    developmentNote: 'One-time storefront & checkout build',
-    domainCost: '.in ~₹899/yr · .com ~₹1,499/yr',
-    domainNote: 'Yearly renewal (excl. GST)',
-    hostingSsl: 'Included for 1st year',
-    hostingNote: 'Then ~₹5,999/yr + payment gateway fees',
-    maintenance: '₹4,999/mo (optional)',
-    totalLabel: 'Starting from ₹75,000',
+  'web development': {
+    developmentCharge: '₹7,999 – ₹29,999',
+    developmentNote: 'Starter (1-5 pgs), CMS or E-Commerce',
+    domainCost: '.in ₹900/yr · .com ₹1,516.44/yr',
+    domainNote: '0% GST · 2-Yr Free Domain Offer available',
+    hostingSsl: 'Free Year 1 · ₹2,500/yr renewal',
+    hostingNote: 'NVMe/SSD cloud hosting + SSL included',
+    maintenance: 'Email & phone support available',
+    totalLabel: 'Starting from ₹7,999',
   },
-  'mobile & web apps': {
-    developmentCharge: '₹1,25,000+',
-    developmentNote: 'Scoped milestone engineering',
-    domainCost: '.in ~₹899/yr · .com ~₹1,499/yr',
-    domainNote: 'Yearly renewal (excl. GST)',
-    hostingSsl: 'Included for 1st year',
-    hostingNote: 'Cloud DB & storage billed at actuals',
-    maintenance: '₹8,500/mo (optional)',
-    totalLabel: 'Starting from ₹1,25,000',
+  'software support': {
+    developmentCharge: '₹7,999 / month',
+    developmentNote: 'Updates, bug fixes & monitoring',
+    domainCost: 'Uses existing domain',
+    domainNote: 'Renewal reminders handled for you',
+    hostingSsl: 'Uptime & SSL health checks',
+    hostingNote: 'Hosting renewals billed at ₹2,500/yr',
+    maintenance: 'Priority email + phone support',
+    totalLabel: 'Starting from ₹7,999/mo',
   },
-  'whatsapp automation': {
-    developmentCharge: '₹18,000 – ₹40,000',
-    developmentNote: 'One-time flow & CRM integration',
-    domainCost: 'Existing domain works',
-    domainNote: 'No extra domain needed',
-    hostingSsl: 'Webhook & SSL included',
-    hostingNote: 'Meta conversation fees billed directly',
-    maintenance: '₹2,000/mo (optional)',
-    totalLabel: 'Starting from ₹18,000',
-  },
-  'meta & google ads': {
-    developmentCharge: '₹20,000 / mo',
-    developmentNote: 'Campaign setup, creatives & tracking',
-    domainCost: 'Uses client domain',
-    domainNote: 'Subdomain landing page supported',
-    hostingSsl: 'Landing page SSL included',
-    hostingNote: 'Ad spend billed directly by Meta/Google',
-    maintenance: 'Weekly optimization included',
-    totalLabel: '₹20,000/mo + ad spend',
+  'custom saas': {
+    developmentCharge: '₹45,000+',
+    developmentNote: 'Custom architecture & admin platform',
+    domainCost: '.in ₹900/yr · .com ₹1,516.44/yr',
+    domainNote: '0% GST · Registered in your name',
+    hostingSsl: 'Free Year 1 · ₹2,500/yr renewal',
+    hostingNote: 'Live staging link from Sprint 1',
+    maintenance: 'Post-launch SLA & full handover',
+    totalLabel: 'Starting from ₹45,000',
   },
 };
 
@@ -233,33 +330,34 @@ export function getServiceBreakdown(service) {
   return (
     SERVICE_COST_MAP[key] || {
       developmentCharge: 'Custom Quote',
-      developmentNote: 'One-time project fee',
-      domainCost: '.in ~₹899/yr · .com ~₹1,499/yr',
-      domainNote: 'Yearly renewal (excl. GST)',
-      hostingSsl: 'Included 1st year on Growth+',
-      hostingNote: 'Or billed yearly · SSL included',
-      maintenance: 'Optional monthly retainer',
+      developmentNote: 'Fixed written scope',
+      domainCost: '.in ₹900/yr · .com ₹1,516.44/yr',
+      domainNote: '0% GST · Registered in your name',
+      hostingSsl: 'Free Year 1 · ₹2,500/yr renewal',
+      hostingNote: 'NVMe/SSD cloud hosting + SSL',
+      maintenance: 'Post-launch support included',
       totalLabel: 'Scoped after brief',
     }
   );
 }
 
-export const SEED_SERVICES = [
+export const EXACT_SERVICES = [
   {
     id: '10000000-0000-0000-0000-000000000001',
     number_label: '01',
-    title: 'Custom Websites',
+    iconKey: 'smartphone',
+    title: 'App Development',
     short_description:
-      'High-trust, sub-2-second marketing sites engineered to earn authority and capture qualified inquiries.',
+      'Native & Cross-platform apps built for Android and iOS, engineered for smooth performance and Play Store deployment.',
     full_description:
-      'We replace bloated page-builder templates with bespoke React and Next.js websites shaped around your sales process. Every scroll beat, typographic choice, and CTA placement is crafted to turn hesitant visitors into WhatsApp conversations and booked calls.',
-    image_url: MEDIA_ASSETS.serviceWebsites,
+      'From customer-facing mobile apps to field-operations tools, we build responsive Flutter Android & iOS applications backed by clean REST APIs, real-time Supabase syncing, and complete Play Store / App Store release support.',
+    image_url: MEDIA_ASSETS.serviceApps,
     deliverables: [
-      'Bespoke UI/UX & Copy Structure',
-      'Responsive React / Vite / Next.js Build',
-      'Core Web Vitals Optimization (< 2s Load)',
-      'On-Page Technical SEO & Schema Markup',
-      'Direct WhatsApp & CRM Lead Wiring',
+      'Android & iOS Cross-Platform Build (Flutter)',
+      'Smooth UI/UX & Offline-Resilient State',
+      'REST API & Supabase Auth Integration',
+      'Push Notifications & Analytics Setup',
+      'Play Store Deployment & Handover',
     ],
     sort_order: 1,
     is_active: true,
@@ -267,18 +365,19 @@ export const SEED_SERVICES = [
   {
     id: '10000000-0000-0000-0000-000000000002',
     number_label: '02',
-    title: 'E-Commerce Stores',
+    iconKey: 'globe',
+    title: 'Web Development',
     short_description:
-      'High-converting online storefronts built for fast mobile checkout, COD trust, and repeat orders.',
+      'Blazing fast websites using modern frameworks. Mobile-first and SEO optimized to rank high on Google.',
     full_description:
-      'From boutique Jaipur jewelers and textile labels to scaling D2C brands, we craft uncluttered storefronts that put your product photography first. Integrated with Razorpay, Shiprocket, abandoned-cart WhatsApp nudges, and inventory dashboards.',
-    image_url: MEDIA_ASSETS.serviceEcommerce,
+      'We engineer crisp, conversion-focused React, Vite, and Next.js websites that load in under 2 seconds on mobile. Built with clean technical SEO, free SSL, responsive layouts, and direct WhatsApp + CRM lead capture.',
+    image_url: MEDIA_ASSETS.serviceWebsites,
     deliverables: [
-      'Custom Storefront & Collection UX',
-      'Razorpay / UPI / COD Checkout Flow',
-      'Shipping & Order Tracking Integration',
-      'WhatsApp Abandoned Cart Recovery',
-      'Admin Inventory & Coupon Controls',
+      'Responsive Modern Frontend (React / Next.js)',
+      'Mobile-First UI & Fast Core Web Vitals',
+      'On-Page Technical SEO & Schema Setup',
+      'Free SSL Certificate & Cloud Deployment',
+      'Direct Contact Form + WhatsApp Integration',
     ],
     sort_order: 2,
     is_active: true,
@@ -286,18 +385,19 @@ export const SEED_SERVICES = [
   {
     id: '10000000-0000-0000-0000-000000000003',
     number_label: '03',
-    title: 'Mobile & Web Apps',
+    iconKey: 'wrench',
+    title: 'Software Support',
     short_description:
-      'Focused SaaS MVPs, booking portals, and internal dashboards engineered on Supabase and modern React.',
+      'Ongoing technical support, updates, bug fixes, and reliable maintenance to keep your digital systems running smoothly.',
     full_description:
-      'When off-the-shelf software slows your team down, we build clean operational tools tailored to how you actually work — client portals, clinic booking engines, inventory systems, and cross-platform apps backed by rock-solid PostgreSQL databases.',
-    image_url: MEDIA_ASSETS.serviceApps,
+      'Never worry about broken updates, downtime, or security patches. Our maintenance desk keeps your websites, databases, SSL renewals, backups, and third-party APIs healthy and monitored year-round.',
+    image_url: MEDIA_ASSETS.serviceAutomation,
     deliverables: [
-      'Product Architecture & Database Schema',
-      'Role-Based Auth & Secure Admin Panels',
-      'Real-Time Dashboards & Reporting',
-      'API & Payment Gateway Integrations',
-      'Cloud Deployment & Ongoing Handover',
+      'Bug Fixes & Security Patching',
+      'Framework & Dependency Upgrades',
+      'Uptime, SSL & Performance Monitoring',
+      'Routine Backups & Recovery Readiness',
+      'Priority Email & Phone Support',
     ],
     sort_order: 3,
     is_active: true,
@@ -305,42 +405,70 @@ export const SEED_SERVICES = [
   {
     id: '10000000-0000-0000-0000-000000000004',
     number_label: '04',
-    title: 'WhatsApp Automation',
+    iconKey: 'layers',
+    title: 'Custom SaaS',
     short_description:
-      'Instant auto-replies, lead qualification flows, and follow-up sequences that never let a warm inquiry cool off.',
+      'End-to-end custom software architectures and admin platforms designed to scale your business effortlessly.',
     full_description:
-      'Most businesses lose half their leads simply by replying four hours too late. We wire your website forms, Meta lead ads, and Google inquiries straight into automated WhatsApp welcome messages, booking links, and organized CRM pipelines.',
-    image_url: MEDIA_ASSETS.serviceAutomation,
+      'When off-the-shelf tools limit your workflow, we architect complete SaaS platforms, multi-role admin dashboards, CRM systems, and PostgreSQL / Supabase backends with live staging links from Sprint 1.',
+    image_url: MEDIA_ASSETS.serviceAds,
     deliverables: [
-      'Instant WhatsApp Inquiry Acknowledgement',
-      'Smart Lead Qualification Question Flows',
-      'Google Sheets / CRM / Supabase Sync',
-      'Automated Follow-Up & Reminder Sequences',
-      'Conversion Tracking & Team Alerts',
+      'Full System & PostgreSQL Architecture',
+      'Role-Based Auth & Protected Admin Panels',
+      'Custom REST APIs & Webhook Workflows',
+      'Live Staging Link from First Sprint',
+      '100% Source Code, Git Repo & Handover',
     ],
     sort_order: 4,
     is_active: true,
   },
-  {
-    id: '10000000-0000-0000-0000-000000000005',
-    number_label: '05',
-    title: 'Meta & Google Ads',
-    short_description:
-      'Direct-response campaigns paired with dedicated landing pages focused on qualified cost-per-inquiry.',
-    full_description:
-      'Traffic means nothing without conversion. We build dedicated conversion landing pages, install clean server-side tracking, and run tight Meta & Google Search campaigns optimized for real revenue conversations rather than vanity clicks.',
-    image_url: MEDIA_ASSETS.serviceAds,
-    deliverables: [
-      'High-Intent Search & Meta Ad Campaigns',
-      'Dedicated Conversion Landing Pages',
-      'Pixel, GA4 & Conversion API Setup',
-      'Weekly Creative & Copy Testing',
-      'Plain-English Monthly ROI Reports',
-    ],
-    sort_order: 5,
-    is_active: true,
-  },
 ];
+
+export const SEED_SERVICES = EXACT_SERVICES;
+
+const LEGACY_SERVICE_TITLES = new Set([
+  'custom websites',
+  'e-commerce stores',
+  'mobile & web apps',
+  'whatsapp automation',
+  'meta & google ads',
+]);
+
+export function resolveDisplayServices(supabaseServices = []) {
+  if (!Array.isArray(supabaseServices) || supabaseServices.length === 0) {
+    return EXACT_SERVICES;
+  }
+
+  const isOldSeed =
+    supabaseServices.length === 5 &&
+    supabaseServices.every((s) =>
+      LEGACY_SERVICE_TITLES.has(String(s.title || '').toLowerCase().trim())
+    );
+
+  if (isOldSeed) {
+    return EXACT_SERVICES;
+  }
+
+  return supabaseServices.slice(0, 4).map((s, idx) => {
+    const t = String(s.title || '').toLowerCase();
+    const iconKey =
+      s.iconKey ||
+      (t.includes('app')
+        ? 'smartphone'
+        : t.includes('web')
+        ? 'globe'
+        : t.includes('support') || t.includes('maint')
+        ? 'wrench'
+        : t.includes('saas') || t.includes('custom') || t.includes('admin')
+        ? 'layers'
+        : ['smartphone', 'globe', 'wrench', 'layers'][idx % 4]);
+
+    return {
+      ...s,
+      iconKey,
+    };
+  });
+}
 
 export const SEED_PROJECTS = [
   {
@@ -374,12 +502,12 @@ export const SEED_PROJECTS = [
     summary:
       'A direct-to-consumer linen and block-print storefront built for effortless mobile shopping.',
     problem:
-      'Sutra sold exclusively through Instagram DMs, causing missed orders, manual UPI screenshots, and constant sizing confusion during festive drops.',
+      'Sutra sold exclusively through Instagram DMs, causing missed orders, manual screenshots, and constant sizing confusion during festive drops.',
     solution:
-      'We launched a calm, tactile online store with crisp zoomable photography, guided size charts, one-tap Razorpay/UPI checkout, and automated WhatsApp order confirmations.',
+      'We launched a calm, tactile online store with crisp zoomable photography, guided size charts, streamlined checkout, and automated WhatsApp order confirmations.',
     outcome:
       '42% reduction in DM support hours and ₹18.4L in direct web revenue during their first seasonal launch window.',
-    tech_stack: ['React', 'Tailwind CSS', 'Supabase', 'Razorpay', 'WhatsApp API'],
+    tech_stack: ['React', 'Tailwind CSS', 'Supabase', 'REST API', 'WhatsApp API'],
     cover_image: MEDIA_ASSETS.projectSutra,
     live_url: 'https://example.com/sutra',
     is_featured: true,
@@ -442,7 +570,7 @@ export const SEED_PROJECTS = [
       'We crafted a minimalist catalog with sharp product visuals, fragility-safe packaging notes, and a dual retail + wholesale quote flow.',
     outcome:
       'Wholesale restaurant inquiries tripled in the first quarter and average retail order value climbed 31%.',
-    tech_stack: ['React', 'Tailwind CSS', 'Framer Motion', 'Supabase', 'Stripe'],
+    tech_stack: ['React', 'Tailwind CSS', 'Framer Motion', 'Supabase', 'Node.js'],
     cover_image: MEDIA_ASSETS.projectMitti,
     live_url: 'https://example.com/mitti',
     is_featured: false,
@@ -471,66 +599,6 @@ export const SEED_PROJECTS = [
   },
 ];
 
-export const SEED_PRICING_PLANS = [
-  {
-    id: '30000000-0000-0000-0000-000000000001',
-    name: 'Launchpad',
-    tagline:
-      'For local leaders and new ventures needing a crisp, high-trust web presence fast.',
-    price_label: '₹35,000',
-    billing_note: 'One-time · 2–3 weeks delivery',
-    features: [
-      'Up to 5 custom responsive pages',
-      'Mobile-first modern UI design',
-      'Core speed & technical SEO setup',
-      'Contact form + direct WhatsApp CTA',
-      'Basic analytics & search indexing',
-      '30 days post-launch support',
-    ],
-    is_popular: false,
-    sort_order: 1,
-    is_active: true,
-  },
-  {
-    id: '30000000-0000-0000-0000-000000000002',
-    name: 'Growth Studio',
-    tagline:
-      'Our signature system combining bespoke design, Admin CMS, and lead automation.',
-    price_label: '₹75,000',
-    billing_note: 'One-time · 4–6 weeks delivery',
-    features: [
-      'Unlimited pages with custom motion system',
-      'Supabase CMS + protected Admin Panel',
-      'Smart lead capture & CRM dashboard',
-      'Automated WhatsApp welcome & alerts',
-      'Case studies, pricing & service manager',
-      'Priority 60 days support & training',
-    ],
-    is_popular: true,
-    sort_order: 2,
-    is_active: true,
-  },
-  {
-    id: '30000000-0000-0000-0000-000000000003',
-    name: 'Commerce & Apps',
-    tagline:
-      'Full-stack storefronts, booking engines, and custom APIs engineered to scale.',
-    price_label: '₹1,45,000+',
-    billing_note: 'Scoped milestone billing · 6–10 weeks',
-    features: [
-      'Custom E-Commerce or SaaS MVP architecture',
-      'Razorpay / UPI / Stripe payment integration',
-      'Role-based auth & multi-user dashboards',
-      'Advanced WhatsApp & Meta API automation',
-      'Dedicated staging & QA testing pipeline',
-      '90 days optimization & growth advisory',
-    ],
-    is_popular: false,
-    sort_order: 3,
-    is_active: true,
-  },
-];
-
 export const SEED_LEADS = [
   {
     id: '40000000-0000-0000-0000-000000000001',
@@ -538,10 +606,10 @@ export const SEED_LEADS = [
     email: 'rohan@kulkarnispaces.in',
     phone: '+91 98201 44512',
     business_type: 'Interior Architecture Firm',
-    service_interest: 'Custom Websites',
-    budget: '₹60,000 – ₹1,00,000',
+    service_interest: 'Growth Suite — ₹14,999 / month (incl. 18% GST)',
+    budget: '₹15,000 – ₹30,000',
     message:
-      'We are launching a new luxury apartment division in Jaipur and need a refined site with a consultation booking flow.',
+      'We are launching a new residential division in Jaipur and need a lead-focused website with consultation booking.',
     status: 'NEW',
     notes: 'High-intent inquiry. Follow up with Aarambh case study.',
     created_at: '2026-12-28T10:30:00Z',
@@ -552,27 +620,13 @@ export const SEED_LEADS = [
     email: 'meera@verveskincare.co',
     phone: '+91 97411 88203',
     business_type: 'D2C Skincare Brand',
-    service_interest: 'E-Commerce Stores',
-    budget: '₹1,00,000+',
+    service_interest: 'E-Commerce Web Portal — ₹29,999',
+    budget: '₹29,999 – ₹45,000',
     message:
       'Looking to move off our slow template store to a bespoke storefront with WhatsApp abandoned-cart recovery.',
     status: 'QUALIFIED',
     notes: 'Discovery call completed. Proposal scheduled for Friday.',
     created_at: '2026-12-25T15:10:00Z',
-  },
-  {
-    id: '40000000-0000-0000-0000-000000000003',
-    name: 'Vikram Rathore',
-    email: 'vikram@rathoremotors.in',
-    phone: '+91 94140 61209',
-    business_type: 'Auto Detailing Studio',
-    service_interest: 'WhatsApp Automation',
-    budget: '₹30,000 – ₹60,000',
-    message:
-      'Running Instagram ads every week but losing leads when we cannot reply on time. Need automated qualification.',
-    status: 'CONTACTED',
-    notes: 'Sent introductory WhatsApp message and demo video.',
-    created_at: '2026-12-21T08:45:00Z',
   },
 ];
 
@@ -590,8 +644,8 @@ export const TECH_STACK_RINGS = [
   { name: 'Node.js & APIs', short: 'API', percent: 94, note: 'Backend & Integrations' },
   { name: 'Supabase / SQL', short: 'SUP', percent: 96, note: 'Database, Auth & RLS' },
   { name: 'Tailwind CSS', short: 'TWD', percent: 99, note: 'Design Systems & UI' },
-  { name: 'Automation', short: 'BOT', percent: 92, note: 'WhatsApp & CRM Flows' },
-  { name: 'Meta & SEO', short: 'ADS', percent: 90, note: 'Conversion & Traffic' },
+  { name: 'Flutter Apps', short: 'FLT', percent: 92, note: 'Android & iOS Builds' },
+  { name: 'SEO & Ads', short: 'ADS', percent: 90, note: 'Conversion & Traffic' },
 ];
 
 export const FLOATING_SKILLS = [
@@ -608,36 +662,36 @@ export const PROCESS_STEPS = [
     title: 'Discovery & Funnel Audit',
     duration: 'WEEK 01',
     description:
-      'We dissect your audience, sales objections, competitors, and current inquiry flow to pinpoint exactly where warm leads leak out.',
+      'We understand your business model, goals, and lead flow to pick the right tier and domain/hosting plan upfront.',
   },
   {
     num: '02',
     title: 'Design & Wireframes',
     duration: 'WEEK 02',
     description:
-      'Crisp information architecture, editorial typographic hierarchy, and conversion-first page layouts approved before engineering starts.',
+      'Crisp UI architecture, typography, and conversion-focused page layouts approved with a live staging preview.',
   },
   {
     num: '03',
     title: 'Build & Automate',
     duration: 'WEEKS 03–05',
     description:
-      'Clean React frontend with 60fps animations, Supabase database + Admin Panel, custom APIs, and instant WhatsApp inquiry handoff.',
+      'Clean React/Flutter build, Supabase CRM integration, REST APIs, and instant WhatsApp inquiry handoff.',
   },
   {
     num: '04',
-    title: 'Launch & Scale',
+    title: 'Launch & Support',
     duration: 'WEEK 06+',
     description:
-      'Full mobile QA, speed audits, technical SEO, training walkthroughs, and optional growth support so your website compounds over time.',
+      'Full mobile QA, SSL, SEO indexing, source code & credentials handover, plus ongoing monthly reporting.',
   },
 ];
 
 export const STUDIO_STANDARDS = [
   { title: 'Sub-2s Target Speed', detail: 'Zero bloated page builders — pure React & Vite.' },
-  { title: 'Itemized Pricing', detail: 'Dev, domain, hosting & support listed upfront.' },
-  { title: '100% Ownership', detail: 'Your domain, your Supabase database, your code.' },
-  { title: 'Direct Founder Access', detail: 'Weekly milestones & WhatsApp studio desk.' },
+  { title: 'Transparent GST Pricing', detail: 'Exact plan, domain (0% GST) & hosting costs upfront.' },
+  { title: '100% Ownership Handover', detail: 'Full Git repo, domain & Supabase database in your name.' },
+  { title: 'Direct WhatsApp Desk', detail: 'Fast updates without slow ticket queues.' },
 ];
 
 export const ABOUT_STATS = [
@@ -649,28 +703,28 @@ export const ABOUT_STATS = [
 export const TESTIMONIALS = [
   {
     quote:
-      'Every agency sent us dark generic templates. NiteCraft gave our firm unmistakable warmth and clarity — and our villa consultation inquiries tripled in two months.',
+      'Every agency sent us dark generic templates. NiteCraft gave our firm unmistakable clarity — and our consultation inquiries tripled in two months.',
     author: 'Siddharth Mehta',
     role: 'Principal Architect, Aarambh Design',
     initials: 'SM',
   },
   {
     quote:
-      'Moving from messy Instagram DMs to a fast storefront with automated WhatsApp order updates transformed our festive launch. It finally feels like an established brand.',
+      'Moving from messy Instagram DMs to a fast storefront with automated WhatsApp order updates transformed our festive launch.',
     author: 'Ananya Shekhawat',
     role: 'Founder, Sutra Atelier',
     initials: 'AS',
   },
   {
     quote:
-      'Their WhatsApp lead pipeline responds in 18 seconds even past midnight. Our team wakes up to qualified wedding inquiries with zero missed calls.',
+      'Clear GST pricing and exact domain/hosting rates from day one — zero surprise invoices. Best tech partner we have hired in Jaipur.',
     author: 'Karanvir Singh',
     role: 'Director, Kala Heritage Stays',
     initials: 'KS',
   },
   {
     quote:
-      'Transparent cost breakdown from day one — no surprise hosting invoices or locked-in plugins. Best tech partner we have hired in Jaipur.',
+      'Their team shipped our clinic booking dashboard on time with live staging links from the very first sprint.',
     author: 'Dr. Rohan Joshi',
     role: 'Co-Founder, Veda Dental OS',
     initials: 'RJ',
@@ -679,29 +733,29 @@ export const TESTIMONIALS = [
 
 export const FAQS = [
   {
-    question: 'Are domain and hosting costs included in the website package?',
+    question: 'What are your exact domain and hosting renewal charges?',
     answer:
-      'We break down every cost transparently inside every pricing card. Domain renewals (.in ~₹899/yr, .com ~₹1,499/yr excl. GST) are registered directly in your business name. On Growth Studio and Commerce & Apps, first-year hosting & SSL are included; after year one you only pay actual renewal rates.',
+      '.in domains are ₹900/year (0% GST) and .com domains are ₹1,516.44/year (incl. ₹17.44 ICANN fee, 0% GST). With our 2-year domain plan, you get 1 year free — pay for 1 year and get 2 years registered in your own name. NVMe/SSD Cloud Hosting is bundled free for Year 1 with every web package; subsequent renewals are fixed at ₹2,500/year.',
   },
   {
-    question: 'How long does it take to design and launch our website?',
+    question: 'Do you charge online payments directly on the website?',
     answer:
-      'Starter marketing websites typically launch in 2–3 weeks. Full Growth Studio sites with Supabase Admin Panel and WhatsApp automation take 4–6 weeks, while custom e-commerce stores and web/mobile apps are scoped across 6–10 weeks with weekly milestone check-ins.',
+      'No — we prefer direct conversations first. Submit the contact form or click any WhatsApp CTA to lock your exact plan, scope, and written GST invoice before kickoff.',
   },
   {
-    question: 'Can I update text, prices, projects, and images myself later?',
+    question: 'Can I estimate my website + domain/hosting cost before calling?',
     answer:
-      'Yes! Growth Studio and custom builds include a protected Admin Panel backed by Supabase. You can update headlines, phone/WhatsApp numbers, pricing tiers, services, and upload new project images anytime without touching code.',
+      'Yes! Use the interactive Quick Budget Estimator on the Home or Plans page to combine your exact development tier with your preferred domain & hosting bundle, then send the estimate straight to WhatsApp or our Contact form.',
   },
   {
-    question: 'How does the contact form and WhatsApp automation work together?',
+    question: 'Do I get full ownership of my code, domain, and database?',
     answer:
-      'Every inquiry submitted on your website is saved straight into your Supabase `leads` table first so no lead is ever lost. Immediately afterward, visitors get a one-click pre-filled WhatsApp button to start chatting with your desk right away.',
+      '100%. Every project comes with Git repository access, credentials handover, domain registered directly in your name, and your own Supabase database for submitted leads.',
   },
   {
-    question: 'What about maintenance and support after launch?',
+    question: 'How fast can you launch our website?',
     answer:
-      'Every project includes 30–90 days of complimentary post-launch support depending on the tier. After that, you can keep managing everything yourself at zero monthly cost, or choose an optional maintenance retainer starting at ₹2,500/mo.',
+      'Starter Website Plans (5 pages) typically launch in 2–3 weeks. Growth Suite sites/web apps take 3–5 weeks, and Enterprise custom apps/APIs are delivered in clear weekly sprints with a live staging link.',
   },
 ];
 
@@ -714,7 +768,7 @@ export const COMPARISON_ROWS = [
   {
     feature: 'Pricing Transparency',
     freelancer: 'Hidden domain & hosting surprises later',
-    agency: 'Itemized dev, domain, hosting & support upfront',
+    agency: 'Exact plan, domain (0% GST) & hosting rates upfront',
   },
   {
     feature: 'Performance & Code',
@@ -727,32 +781,20 @@ export const COMPARISON_ROWS = [
     agency: 'Supabase CRM + instant WhatsApp handoff',
   },
   {
-    feature: 'Content Control',
-    freelancer: 'Pay them for every tiny text edit',
-    agency: 'Protected Admin Panel you control 24/7',
+    feature: 'Ownership & Handover',
+    freelancer: 'Locks you into their hosting account',
+    agency: '100% source code, Git repo & credentials handover',
   },
 ];
 
 export const TECH_STACK = [
   { group: 'Frontend & Motion', items: ['React 19', 'Vite', 'Tailwind CSS', 'GSAP', 'Framer Motion', 'Lenis'] },
-  { group: 'Backend & Data', items: ['Supabase', 'PostgreSQL', 'Row Level Security', 'Supabase Auth', 'Edge Storage'] },
-  { group: 'Commerce & Growth', items: ['Razorpay / UPI', 'Stripe', 'WhatsApp Cloud API', 'Meta Ads API', 'GA4 & GTM'] },
+  { group: 'Backend & Data', items: ['Supabase', 'PostgreSQL', 'Row Level Security', 'Supabase Auth', 'REST APIs'] },
+  { group: 'Apps & Growth', items: ['Flutter', 'Android & iOS', 'WhatsApp API', 'Google Ads', 'Technical SEO'] },
 ];
 
 export function buildWhatsAppUrl(number, message) {
   const digits = String(number || SITE_DEFAULTS.whatsapp_number).replace(/[^\d]/g, '');
   const encoded = encodeURIComponent(message);
   return `https://wa.me/${digits}?text=${encoded}`;
-}
-
-export function buildPackageWhatsAppMessage(agencyName, name, breakdown) {
-  return [
-    `Hi ${agencyName}, I'd like to get started with the *${name}* package:`,
-    `• Development Charge: ${breakdown.developmentCharge}`,
-    `• Domain Cost: ${breakdown.domainCost}`,
-    `• Hosting & SSL: ${breakdown.hostingSsl}`,
-    `• Maintenance (optional): ${breakdown.maintenance}`,
-    `• Summary: ${breakdown.totalLabel}`,
-    `Please share next steps and timeline.`,
-  ].join('\n');
 }

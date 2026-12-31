@@ -3,22 +3,24 @@ import toast from 'react-hot-toast';
 import { MessageCircle, CheckCircle2, Loader2, Tag } from 'lucide-react';
 import { useSiteData } from '../../context/SiteDataContext';
 import { submitLead } from '../../lib/dataService';
-import { buildWhatsAppUrl } from '../../config/siteConfig';
+import { buildWhatsAppUrl, CONTACT_PLAN_OPTIONS } from '../../config/siteConfig';
 import { SplitPillButton } from './SplitPillButton';
 
 const BUDGET_OPTIONS = [
-  'Under ₹30,000',
-  '₹30,000 – ₹60,000',
-  '₹60,000 – ₹1,00,000',
-  '₹1,00,000+',
+  'Under ₹10,000',
+  '₹10,000 – ₹20,000',
+  '₹20,000 – ₹35,000',
+  '₹35,000 – ₹50,000',
+  '₹50,000+',
 ];
 
 export function ContactLeadForm({
   initialService = '',
+  initialEstimate = '',
   showCoupon = true,
   cardClassName = '',
 }) {
-  const { settings, services } = useSiteData();
+  const { settings } = useSiteData();
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -27,16 +29,18 @@ export function ContactLeadForm({
     service_interest: initialService,
     budget: '',
     coupon: '',
-    message: '',
+    message: initialEstimate,
   });
   const [submitting, setSubmitting] = useState(false);
   const [submittedData, setSubmittedData] = useState(null);
 
   useEffect(() => {
-    if (initialService) {
-      setForm((prev) => ({ ...prev, service_interest: initialService }));
-    }
-  }, [initialService]);
+    setForm((prev) => ({
+      ...prev,
+      service_interest: initialService || prev.service_interest,
+      message: initialEstimate || prev.message,
+    }));
+  }, [initialService, initialEstimate]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -57,7 +61,6 @@ export function ContactLeadForm({
 
     setSubmitting(true);
     try {
-      // Append optional coupon cleanly into message so zero Supabase schema changes are needed
       const messageWithCoupon = form.coupon.trim()
         ? `${form.message.trim()}\n\n[Offer / Coupon Code: ${form.coupon.trim().toUpperCase()}]`
         : form.message.trim();
@@ -76,7 +79,7 @@ export function ContactLeadForm({
         `Hi ${settings.agency_name}! I just submitted an inquiry:`,
         `• Name: ${form.name}`,
         `• Business: ${form.business_type || 'Not specified'}`,
-        `• Service: ${form.service_interest || 'General Inquiry'}`,
+        `• Plan / Service: ${form.service_interest || 'General Inquiry'}`,
         `• Budget: ${form.budget || 'Flexible'}`,
         form.coupon.trim() ? `• Offer Code: ${form.coupon.trim().toUpperCase()}` : null,
         `• Phone: ${form.phone}`,
@@ -115,7 +118,7 @@ export function ContactLeadForm({
         </h3>
         <p className="mt-2.5 max-w-lg text-[15px] leading-relaxed text-[#646863]">
           {submittedData.savedToDatabase
-            ? 'Your project brief is safely saved in our studio CRM. Open WhatsApp below to continue immediately with our team.'
+            ? 'Your project brief is safely saved in our CRM. Open WhatsApp below to continue immediately with our team.'
             : 'Your brief is ready below. (Demo mode: connect Supabase in .env to save leads to your database.)'}
         </p>
         <div className="mt-7 flex flex-wrap items-center gap-4">
@@ -148,6 +151,12 @@ export function ContactLeadForm({
       </div>
     );
   }
+
+  // Ensure an incoming pre-filled plan option always shows inside the select list
+  const options =
+    form.service_interest && !CONTACT_PLAN_OPTIONS.includes(form.service_interest)
+      ? [form.service_interest, ...CONTACT_PLAN_OPTIONS]
+      : CONTACT_PLAN_OPTIONS;
 
   return (
     <form
@@ -218,7 +227,7 @@ export function ContactLeadForm({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className="mb-1.5 block text-[12px] font-semibold text-[#1A1A1A]">
-            Service / Plan
+            Selected Plan / Service
           </label>
           <select
             name="service_interest"
@@ -226,15 +235,12 @@ export function ContactLeadForm({
             onChange={handleChange}
             className="studio-input"
           >
-            <option value="">Select service or plan</option>
-            {services.map((s) => (
-              <option key={s.id} value={s.title}>
-                {s.title}
+            <option value="">Select plan or service</option>
+            {options.map((opt) => (
+              <option key={opt} value={opt}>
+                {opt}
               </option>
             ))}
-            <option value="Launchpad">Launchpad / Starter Website</option>
-            <option value="Growth Studio">Growth Suite Plan</option>
-            <option value="Commerce & Apps">Custom Web / App / API</option>
           </select>
         </div>
         <div>

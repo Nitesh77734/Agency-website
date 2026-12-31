@@ -69,19 +69,13 @@ export function Navbar() {
           ))}
         </nav>
 
-        {/* Desktop Actions */}
-        <div className="hidden items-center gap-4 lg:flex">
-          <Link
-            to="/admin"
-            className="text-[13px] font-semibold text-[#646863] transition-colors hover:text-[#2A4B33]"
-          >
-            Admin
-          </Link>
+        {/* Desktop Action — NO Admin link */}
+        <div className="hidden items-center lg:flex">
           <Link
             to="/contact"
             className="inline-flex items-center gap-2 rounded-full bg-[#2A4B33] px-5 py-2.5 text-[13px] font-semibold text-[#FFFFFF] transition-colors hover:bg-[#1F3826]"
           >
-            Start Project
+            Get a Quote
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#F5A623] text-[#1A1A1A]">
               <ArrowUpRight className="h-3.5 w-3.5" />
             </span>
@@ -126,16 +120,10 @@ export function Navbar() {
                 </NavLink>
               ))}
               <Link
-                to="/admin"
-                className="border-b border-[#E6E6E1] py-3.5 text-[15px] font-semibold text-[#646863]"
-              >
-                Admin Panel
-              </Link>
-              <Link
                 to="/contact"
                 className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#2A4B33] py-3.5 text-[14px] font-semibold text-[#FFFFFF]"
               >
-                Start Project
+                Get a Quote
                 <ArrowUpRight className="h-4 w-4 text-[#F5A623]" />
               </Link>
             </nav>

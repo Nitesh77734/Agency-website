@@ -128,11 +128,6 @@ export function Footer() {
                   Refund Policy
                 </Link>
               </li>
-              <li>
-                <Link to="/admin" className="font-semibold text-[#2A4B33] hover:underline">
-                  Admin Studio →
-                </Link>
-              </li>
             </ul>
           </div>
 
