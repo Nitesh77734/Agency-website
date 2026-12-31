@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+/* -------------------------------------------------------------------------- */
+/* DEEP FOREST GREEN + WARM AMBER GOLD + CRISP WHITE DESIGN SYSTEM            */
+/* -------------------------------------------------------------------------- */
+:root {
+  --brand-green: #2A4B33;
+  --brand-green-dark: #1F3826;
+  --brand-amber: #F5A623;
+  --brand-amber-hover: #E59615;
+  --surface-white: #FFFFFF;
+  --surface-soft: #F5F5F2;
+  --ink-dark: #1A1A1A;
+  --ink-muted: #646863;
+  --border-subtle: #E6E6E1;
+}
+
+@theme {
+  --color-brand-green: var(--brand-green);
+  --color-brand-green-dark: var(--brand-green-dark);
+  --color-brand-amber: var(--brand-amber);
+  --color-surface-white: var(--surface-white);
+  --color-surface-soft: var(--surface-soft);
+  --color-ink-dark: var(--ink-dark);
+  --color-ink-muted: var(--ink-muted);
+  --color-border-subtle: var(--border-subtle);
+
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-heading: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-accent: "Playfair Display", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--surface-white);
+    color: var(--ink-dark);
+    font-family: var(--font-sans);
+    scroll-behavior: auto; /* Controlled by Lenis on public pages */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    color-scheme: light;
+  }
+
+  body {
+    background-color: var(--surface-white);
+    color: var(--ink-dark);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, .font-heading {
+    font-family: var(--font-heading);
+    letter-spacing: -0.025em;
+  }
+}
+
+/* Editorial italic serif accent word class */
+.font-accent-italic {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* SplitType masked reveal */
+.split-line-mask {
+  overflow: hidden;
+  display: block;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+/* Subtle underline wipe links */
+.editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 2px;
+  background-color: var(--brand-amber);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-link:hover::after,
+.editorial-link.is-active::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Subtle paper grid background for hero */
+.hero-soft-grid {
+  background-image:
+    linear-gradient(to right, rgba(42, 75, 51, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(42, 75, 51, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Rotating circular stamp animation */
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 18s linear infinite;
+}
+
+/* Crisp light form input (also powers .editorial-input inside /admin) */
+.studio-input,
+.editorial-input {
+  width: 100%;
+  background-color: var(--surface-white);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-dark);
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  padding: 0.78rem 1rem;
+  border-radius: 10px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  outline: none;
+}
+
+.studio-input::placeholder,
+.editorial-input::placeholder {
+  color: #8B9089;
+}
+
+.studio-input:focus,
+.editorial-input:focus {
+  border-color: var(--brand-green);
+  box-shadow: 0 0 0 3px rgba(42, 75, 51, 0.12);
+}
+
+/* Admin scrollbar */
+.admin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.admin-scroll::-webkit-scrollbar-track {
+  background: var(--surface-soft);
+}
+
+.admin-scroll::-webkit-scrollbar-thumb {
+  background: #C9CFC6;
+  border-radius: 3px;
+}
+
+.admin-scroll::-webkit-scrollbar-thumb:hover {
+  background: #9FA89B;
+}
+
+/* Reduced motion safety */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lenis recommended styles */
+html.lenis, html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
